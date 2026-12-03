@@ -107,7 +107,7 @@ main.tf, variables.tf, outputs.tf
 ```
 
 The design system lives in `src/styles/global.css` as CSS custom properties
-(`--paper`, `--ink`, `--accent`, `--mono`, `--sans`). Change a token there and it
+(`--paper`, `--ink`, `--accent`, `--serif`, `--mono`, plus the `--s-*` spacing and `--t-*` type scales). Change a token there and it
 applies to the landing page, the blog, and the 404 page together.
 
 ## Deploying

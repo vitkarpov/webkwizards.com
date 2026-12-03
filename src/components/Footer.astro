@@ -5,15 +5,14 @@ const year = new Date().getFullYear();
 ---
 
 <footer>
-  <div class="container foot">
-    <div class="copy"><span class="dot green"></span> © {year} {AUTHOR} — Fractional CTO · Edinburgh, UK</div>
-    <div class="foot-links">
-      <a class="key" href="/blog/">Blog</a>
-      <a class="key" href="https://github.com/vitkarpov" target="_blank" rel="noopener">GitHub</a>
-      <a class="key" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
-      <a class="key" href={`mailto:${EMAIL}`}>Email</a>
-      <a class="key" href="/rss.xml">RSS</a>
-      <a class="key" href="#top">Top ↑</a>
-    </div>
+  <div class="wrap foot">
+    <div>© {year} {AUTHOR} · Fractional CTO · Edinburgh, UK</div>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="/blog/">Notes</a>
+      <a href="https://github.com/vitkarpov" target="_blank" rel="noopener">GitHub</a>
+      <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={`mailto:${EMAIL}`}>Email</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
   </div>
 </footer>

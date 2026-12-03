@@ -1,23 +1,19 @@
 ---
 import { AUTHOR, CAL_URL } from '../consts';
 
-// Highlight Blog for /blog/ and every post underneath it, Home for the landing page.
+// Mark Blog for /blog/ and every post underneath it, Home for the landing page.
 const path = Astro.url.pathname;
 const onBlog = path.startsWith('/blog/');
-const onHome = path === '/';
 ---
 
 <header class="site-header">
-  <div class="container nav">
-    <a href="/" class="brand" aria-label={AUTHOR}>
-      <span class="full">Viktor Karpov</span><span class="short" aria-hidden="true">VK</span>
-    </a>
+  <div class="wrap nav">
+    <a href="/" class="brand">{AUTHOR}</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="/" class="anchor" aria-current={onHome ? 'page' : undefined}>Home</a>
-      <a href="/#services" class="anchor">Services</a>
-      <a href="/#work" class="anchor">Work</a>
-      <a href="/blog/" aria-current={onBlog ? 'page' : undefined}>Blog</a>
+      <a href="/#services">Services</a>
+      <a href="/#work">Work</a>
+      <a href="/blog/" aria-current={onBlog ? 'page' : undefined}>Notes</a>
+      <a href={CAL_URL} target="_blank" rel="noopener" class="cta">Book a call</a>
     </nav>
-    <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-primary nav-cta">Book a call</a>
   </div>
 </header>
