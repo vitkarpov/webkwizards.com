@@ -16,7 +16,7 @@ reload.
 
 Then we decided to save it, so a formatted summary would survive a reload and
 everyone on the case would see the same one. The model call and the prompt
-didn't change. The endpoint's security did, completely, and it took two
+didn't change, but the endpoint's security did, completely, and it took two
 separate changes to catch up.
 
 ## A harmless endpoint

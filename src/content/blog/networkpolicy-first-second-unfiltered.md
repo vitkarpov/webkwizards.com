@@ -15,7 +15,7 @@ This one is about the network.
 That earlier post ended with a list of things still open, and the first one
 was the network: the code under test could connect anywhere. I also wrote
 that kind's default network plugin doesn't enforce NetworkPolicy, so it
-would need Calico or Cilium first. **That was wrong.** kind's own plugin,
+would need Calico or Cilium first. That was wrong. kind's own plugin,
 kindnet, has enforced NetworkPolicy since kind v0.24. I found out when I
 wrote the policy, probed it, and it worked.
 
@@ -120,7 +120,7 @@ isn't the documented one.
 
 ## Measuring the window
 
-I wanted a number, not a single run. The new probe resolves the Postgres
+I wanted a number from more than a single run. The new probe resolves the Postgres
 Service once, then tries a TCP connection to it every 100 ms from the moment
 the container starts, and prints each change:
 
@@ -149,9 +149,9 @@ I ran it in ten fresh Pods, one after another:
 | 9 | open at 6 ms | 1053 ms |
 | 10 | open at 6 ms | 1052 ms |
 
-Ten out of ten. Every new Pod could reach Postgres for **1.05 to 1.27
-seconds** after its container started, then never again. The window is
-consistent, not a rare race.
+Ten out of ten. Every new Pod could reach Postgres for 1.05 to 1.27
+seconds after its container started, then never again. The window is
+consistent.
 
 ## A connection opened in that second stays open
 
@@ -173,10 +173,10 @@ read -r -n1 -t 3 reply <&3                      # reply = N
 In all ten Pods, Postgres answered at 8 seconds. I ran it once more with
 the request at 45 seconds, and it still answered. (I stopped short of 60
 seconds because Postgres closes connections that haven't authenticated by
-then, `authentication_timeout`, and that would be measuring Postgres, not the
+then, `authentication_timeout`, and that would measure Postgres's timeout instead of the
 policy.)
 
-So **the window doesn't need to stay open.** Code that connects in its first
+So the window doesn't need to stay open. Code that connects in its first
 second keeps that connection for as long as it wants, while every new
 connection to the same address is blocked.
 
@@ -239,18 +239,18 @@ doesn't run code from the repository, and the worker doesn't connect to
 Postgres. By the time untrusted code starts, the window has been closed for
 seconds.
 
-But that's an accident of ordering, not a property of the system. A CI that
-runs a user's script as its first step, a sidecar that starts in parallel, or
-a future change that runs an agent's setup command before the build, and the
-untrusted code gets the first second, plus every connection it opens in it.
+But that's an accident of ordering. If a CI runs a user's script as its first
+step, or a sidecar starts in parallel, or a future change runs an agent's
+setup command before the build, the untrusted code gets the first second,
+plus every connection it opens in it.
 
 ## The fix: wait for isolation in an init container
 
 The documentation's own advice for the opposite problem, a Pod that starts
 with *less* connectivity than it should, is an init container that waits
 until its destinations are reachable. The same idea works here in reverse:
-**wait until something the policy denies is unreachable, and only then start
-the containers that matter.**
+wait until something the policy denies is unreachable, and only then start
+the containers that matter.
 
 ```yaml
 initContainers:
@@ -318,8 +318,8 @@ admission policy that checks it.
 
 ## The probe
 
-I now probe a policy from inside a Pod, at the moment the untrusted code
-starts, not five seconds later. My first probe had a `sleep` to "let the
+I now probe a policy from inside a Pod, starting at the first instant of the
+container. My first probe had a `sleep` to "let the
 network come up," and it hid exactly the part that mattered.
 
 The full probe is

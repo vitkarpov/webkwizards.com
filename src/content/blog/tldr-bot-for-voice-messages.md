@@ -45,8 +45,8 @@ the quotas and a cache, and Terraform deploys the whole thing.
 
 The obvious design is to do everything inside the webhook: download,
 transcribe, summarize, reply. That doesn't work. Transcription takes a while,
-and Telegram treats a slow webhook as a failed one and **sends the same update
-again**. You'd get a second `/tldr` while the first is still running, and the
+and Telegram treats a slow webhook as a failed one and sends the same update
+again. You'd get a second `/tldr` while the first is still running, and the
 bot would happily answer twice.
 
 So the work is split in two:
@@ -93,7 +93,7 @@ list of things, including:
 "Has no access to messages" is how Telegram shows that to the people in the
 group. The bot can't read what you're chatting about.
 
-The trick is in the second half of a command update. When you **reply** to a
+The trick is in the second half of a command update. When you reply to a
 voice message with `/tldr`, the update Telegram sends to the bot includes the
 message you replied to, in `reply_to_message`. That message carries the
 voice file's `file_id`, its duration, and who sent it. With the `file_id`, the
@@ -168,7 +168,7 @@ by `file_unique_id`, and one quota counter for the group, all with an expiry:
 
 ![The DynamoDB table tg-summary-state with three items. Two have keys starting with "tr#" followed by a Telegram file_unique_id, the language "ru-RU", an expires_at timestamp, and the start of a Russian transcript, such as "Привет. Это мое рабочее место. Смотри, какой у меня красивый ноутбук" ("Hi. This is my workstation. Look at my handsome laptop"). The third has a key starting with "quota#" followed by the chat ID, a count of 2, and its own expires_at.](/images/tldr-bot-dynamodb.png)
 
-One more catch: DynamoDB TTL deletes items **eventually**, sometimes days after
+One more catch: DynamoDB TTL deletes items eventually, sometimes days after
 they expire. If you want a real 72-hour cache, check `expires_at` yourself when
 you read:
 
@@ -218,15 +218,15 @@ the biggest difference:
 - **Facts first, jokes around them.** Plans, times, places, and questions in the
   message have to appear in the summary. A funny summary that leaves out
   "we're meeting at 7" isn't useful.
-- **Roast the rambling, not the person.** Tease the length and the drama. No
-  jokes about appearance, health, and so on.
+- **Roast the rambling.** Tease the length and the drama, never the person.
+  No jokes about appearance, health, and so on.
 - **A fixed shape.** A one-line verdict, 2–5 short points, and an optional
   punchline, all under 120 words. Plain text, because Telegram doesn't render
   Markdown from a bot unless you ask it to.
 - **A "👉" line for the ask.** If the message has a question or request for the
   group, the summary ends with it, stated plainly. You can see it in the
   screenshot. This is the most useful line in the summary.
-- **Native, not translated.** Asking for Russian that sounds "native and
+- **Russian that sounds native.** Asking for Russian that sounds "native and
   colloquial, not like a translation" made the jokes much better.
 - **Don't laugh at recognition errors.** Transcripts are machine-generated, and
   mocking the transcription's mistakes isn't fair to the speaker.
@@ -274,14 +274,12 @@ After that, most runs opened in character, with lines like "Гол! Виктор
 "Судья на поле!" ("The referee is on the pitch!"). "Like a pirate" went all
 in, starting with "Аррр" and turning my desk into a "пиратская база" ("pirate
 base"). It's not perfect: about one run in three still comes out as a plain
-summary.
-Nova Lite is a small model, and a bigger one would probably hold the
+summary. Nova Lite is a small model, and a bigger one would probably hold the
 character better. For a group-chat bot, this is good enough.
 
-The lesson I'd take to any prompt: **a rule that only says what not to do
-reads as "don't bother".** If you want a feature, say what it should look
-like, take out the rules that pull the other way, and put the instruction
-last.
+A rule that only said what not to do read to the model as "don't bother".
+Now, when I want a feature in a prompt, I say what it should look like,
+remove the rules that pull the other way, and put the instruction last.
 
 ## A voice message can try to jailbreak the bot
 
@@ -299,8 +297,8 @@ The defences are simple:
 - If Bedrock's content filter stops the response, the bot just says "I think
   I'll skip this one. 🙊"
 
-It isn't bulletproof, and it doesn't need to be. The worst that can happen is
-a funny poem in a group chat.
+It's not bulletproof. The worst that can happen is a funny poem in a group
+chat.
 
 ## Small things that made it feel alive
 

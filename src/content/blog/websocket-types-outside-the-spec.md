@@ -121,7 +121,7 @@ WsAddToVersionResponse:
         volumeId: { type: string }
 ```
 
-On the **server**, every reply now goes through one function typed with the
+On the server, every reply now goes through one function typed with the
 generated schemas, so a wrong shape is a compile error where it's written:
 
 ```ts
@@ -138,7 +138,7 @@ function sendWsReply(
 }
 ```
 
-On the **client**, the hand-written types became the generated ones. The
+On the client, the hand-written types became the generated ones. The
 runtime guards stayed, because socket data still has to be checked at runtime.
 But a guard now reads fields through the generated type, so it can only check
 fields that exist in the spec:

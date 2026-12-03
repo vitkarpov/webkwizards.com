@@ -8,7 +8,7 @@ tags: ['AWS', 'Reliability', 'Node.js']
 At Sky I needed to run a backfill: walk every stored report section, rebuild
 a derived column, and write it back. That's a job you run once per
 environment, not something a long-lived worker should do on startup. So I
-wrote a GitHub Actions workflow that starts it as a **one-off ECS task**,
+wrote a GitHub Actions workflow that starts it as a one-off ECS task,
 reusing the worker service's task definition with a different command.
 
 It looked like the simplest possible setup. It failed in two ways I didn't
@@ -72,8 +72,8 @@ lines trimmed):
 One log stream, one task, and it both ran the backfill for six minutes and
 was refused the lock. The entry point calls the locked function exactly once.
 There's no process manager in the image, just `CMD ["node", ...]`. So one
-process can't produce both lines. **Two processes ran in the same container
-slot, one after the other.**
+process can't produce both lines. Two processes ran in the same container
+slot, one after the other.
 
 The task definition explained both halves:
 
@@ -95,7 +95,7 @@ aws ecs describe-task-definition --task-definition sky-dev-custom-reports-worker
 
 **The override didn't raise the limit that mattered.** ECS has two memory
 settings. The task-level `memory` is the size of the Fargate task. The
-container-level `memory` is a **hard limit** for that container: exceed it
+container-level `memory` is a hard limit for that container: exceed it
 and the kernel kills the process. My override raised the task to 4 GB, but
 the container definition still said 512. The task had 4 GB, and the
 container was allowed to use 512 MB of it. The backfill grew past that around
@@ -113,7 +113,7 @@ minutes left. So the new process exited 75 within seconds. A container that
 exits that quickly isn't restarted again (more on that rule below), so this
 time ECS let the task stop.
 
-`describe-tasks` reports the exit code of the container's **last** run. The
+`describe-tasks` reports the exit code of the container's last run. The
 workflow saw 75 and printed the lock message. The OOM kill that actually
 ended the run appears nowhere in the task's status.
 
@@ -137,7 +137,7 @@ The fix for the memory limit is one line. Container overrides accept their own
 ```
 
 I also changed the message for exit code 75. It now says the lock was held
-"by another backfill, **or** this task's container was killed and restarted",
+"by another backfill, or this task's container was killed and restarted",
 and points to the log stream.
 
 ## Failure two: it finished and started over
@@ -153,8 +153,8 @@ I ran the dry run again from the fix branch. This time it went through all
 
 Thirteen seconds after a clean `exit(0)`, it started again.
 
-That's also the restart policy. By default it restarts a container **whatever
-its exit code**, as long as the container ran for at least the restart
+That's also the restart policy. By default it restarts a container whatever
+its exit code, as long as the container ran for at least the restart
 attempt period (300 seconds by default). Exit code 0 isn't special. A service
 container is never supposed to exit, so a policy written for services doesn't
 need to treat "done" differently.

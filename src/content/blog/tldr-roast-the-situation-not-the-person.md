@@ -13,8 +13,8 @@ message) and the bot answers with one short, dry joke.
 
 It came from a real moment. Someone in our chat forwarded a post from the
 channel of a founder who had sold his company to Yandex. The post was a photo
-of a British TV studio: a big screen titled **"IF YOU HAVE TO… HEAT THE HUMAN
-NOT THE HOME"**, with heated gloves for £12, heated insoles for £26 and a hot
+of a British TV studio: a big screen titled "IF YOU HAVE TO… HEAT THE HUMAN
+NOT THE HOME", with heated gloves for £12, heated insoles for £26 and a hot
 water bottle for £3.50. The caption said, roughly, "Winter in Britain. Heating
 your home is expensive, so they advertise heaters for people only ;)".
 
@@ -76,12 +76,12 @@ could attach to it, so it joined them up.
 The fix had two parts. The prompt now spells out who is who: the author of a
 forwarded post is "an outsider, not anyone in the chat", the people in the chat
 are on the bot's side, and nobody gets addressed as "ты" ("you"). And the bigger
-change: **the model no longer gets any chat member names at all.** It doesn't
+change: the model no longer gets any chat member names at all. It doesn't
 need them to write a joke, and a name in the prompt is a name the model will
 try to use.
 
 I changed both at once, so I can't say which one did the work. But I'd make the
-second change first next time: **don't give the model a name it doesn't need.**
+second change first next time: don't give the model a name it doesn't need.
 
 ## Round two: a better model, the wrong target
 

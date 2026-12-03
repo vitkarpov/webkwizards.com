@@ -51,8 +51,8 @@ the old summary does. That part worked.
 ## The race
 
 Regenerate is a different kind of change. It doesn't touch the source text. It
-skips the cache, asks the model again, and writes the new summary to **the same
-key**, because the inputs are the same. The first version also deleted the
+skips the cache, asks the model again, and writes the new summary to the same
+key, because the inputs are the same. The first version also deleted the
 formatted row, so the fresh summary would show.
 
 Now put a Format in front of it. Formatting is an LLM call too, so it takes a
@@ -69,7 +69,7 @@ The user pressed Regenerate, saw summary B, and on the next load got a
 formatted version of the summary they had just thrown away.
 
 The `sourceKey` check can't catch this, and that's the interesting part. The
-key describes the summary's **inputs**. Regenerate changes the **output** and
+key describes the summary's inputs. Regenerate changes the output and
 keeps every input the same. As far as the key can tell, formatted(A) is still a
 perfectly good derivative of the current summary.
 

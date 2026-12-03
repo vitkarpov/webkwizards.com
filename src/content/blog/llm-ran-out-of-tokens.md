@@ -1,5 +1,5 @@
 ---
-title: "The model didn't ignore the instruction. It ran out of tokens."
+title: "A Format button did nothing, and the model had run out of tokens"
 description: "A Format button that did nothing looked like an LLM ignoring a prompt, and I almost shipped a prompt fix. Reproducing the exact call showed the model was fine: its JSON reply was cut off at the default output token limit, and nothing checked why it stopped."
 pubDate: 2026-12-30
 tags: ['AI', 'TypeScript', 'Reliability']
@@ -64,7 +64,7 @@ one per attempt:
 Error formatting report section …: Unterminated string in JSON at position 17363
 ```
 
-The model hadn't ignored anything. Its reply was **cut off**. The endpoint
+The model had followed the instruction, and its reply was cut off. The endpoint
 returned a 500, and the UI showed a short "Failed to format section" toast that
 the test (and probably a real user) never noticed. The section stayed as it
 was because nothing was saved.
@@ -89,7 +89,7 @@ all of it, escaped inside a JSON string.
 To confirm, I built a big section: 32 bullets, two citations each, about 18 KB.
 The default limit handled it fine. The output was only 2,400 characters.
 
-The model had returned **4** items. I'd built the section by repeating the
+The model had returned 4 items. I'd built the section by repeating the
 same four bullets, and the model merged the duplicates, even though the prompt
 told it to preserve all content. That's worth knowing by itself. But it also
 meant my test didn't measure what I wanted, because the output came out much

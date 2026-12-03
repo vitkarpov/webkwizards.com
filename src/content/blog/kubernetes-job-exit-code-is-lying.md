@@ -89,9 +89,9 @@ With `backoffLimit: 2`, Kubernetes ran the failing test three times:
 | 2 | 11:59:53 (+10 s) | 12:00:08 |
 | 3 | 12:00:28 (+20 s) | 12:00:43 |
 
-`backoffLimit: 2` means **three** attempts: the first one plus two retries.
+`backoffLimit: 2` means three attempts: the first one plus two retries.
 The delay between attempts doubles (10 s, 20 s, 40 s, up to 6 minutes). The
-default `backoffLimit` is **6**, so a failing test would loop for about ten
+default `backoffLimit` is 6, so a failing test would loop for about ten
 minutes before the Job gave up. A failing test is a result, not a flaky
 glitch, and rerunning it returns the same answer at the same cost. For CI
 checks, set `backoffLimit: 0`.
@@ -117,13 +117,13 @@ that printed nothing.
 
 ### A deadline deletes the evidence
 
-When `activeDeadlineSeconds` expires, the Job controller **deletes all of its
-Pods**. After that, `kubectl logs` has nothing to return. It doesn't fail
+When `activeDeadlineSeconds` expires, the Job controller deletes all of its
+Pods. After that, `kubectl logs` has nothing to return. It doesn't fail
 quickly either. It hangs and then prints
 `error: timed out waiting for the condition`.
 
 The timing was also off. The deadline was at 11:59:42, but the Job became
-`Failed` at 12:00:13, **31 seconds later**. That's the default
+`Failed` at 12:00:13, 31 seconds later. That's the default
 `terminationGracePeriodSeconds` of 30 seconds. The Pod received `SIGTERM`, but
 the container's PID 1 was `sh`. Linux doesn't apply a signal's default action
 to PID 1, so a PID 1 without a handler ignores `SIGTERM`. `sleep` kept running
@@ -164,7 +164,7 @@ code only says whether the check took place:
 | 2 | Bad arguments, no JSON | `Failed` |
 
 A failing test now produces a `Complete` Job with `"status": "failed"` in the
-JSON. **A Job that is `Failed` means the infrastructure broke, not the code.**
+JSON. A Job that is `Failed` means the infrastructure broke, not the code.
 
 The JSON reports each step separately:
 
@@ -221,8 +221,8 @@ getting the result out of the Pod reliably. The options are a termination
 message (`/dev/termination-log`, which is limited to 4 KiB), a file on a
 volume, or having the worker send the result to the control plane itself.
 
-Whichever one I choose, the contract above stays the same: **the exit code
-says whether the check ran, and the JSON says what it found.**
+Whichever one I choose, the contract above stays the same: the exit code
+says whether the check ran, and the JSON says what it found.
 
 A gotcha to finish with: `kubectl wait --for=condition=complete` on a Job that
 failed doesn't return early. It waits for the full timeout, because `Failed`

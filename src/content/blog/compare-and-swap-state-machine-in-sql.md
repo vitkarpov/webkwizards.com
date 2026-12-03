@@ -31,8 +31,8 @@ UPDATE runs SET status = 'queued', finished_at = NULL WHERE id = :r1;  -- succee
 UPDATE runs SET status = 'failed' WHERE id = :r1;                      -- succeeded → failed
 ```
 
-Both went through. **A CHECK constraint sees only the new version of the row,
-not the old one.** "Queued, with no `finished_at`" is a perfectly valid row,
+Both went through. A CHECK constraint sees only the new version of the row,
+not the old one. "Queued, with no `finished_at`" is a perfectly valid row,
 and the constraint has no way of knowing it was `succeeded` a moment ago. So
 CHECK constraints guard *states*, and they can't guard *transitions*.
 
@@ -85,8 +85,8 @@ moving `running → succeeded`, the other `running → cancelled`.
 
 1. The first one locks the row and updates it.
 2. The second one blocks on the row lock.
-3. The first one commits. The second one now **re-evaluates its `WHERE`
-   against the new version of the row**. In Postgres's `READ COMMITTED` mode
+3. The first one commits. The second one now re-evaluates its `WHERE`
+   against the new version of the row. In Postgres's `READ COMMITTED` mode
    this is called EvalPlanQual. It sees `succeeded`, not `running`, and
    updates nothing.
 
@@ -111,7 +111,7 @@ db.Exec(ctx, "UPDATE runs SET status = $2 WHERE id = $1", id, to)
 The concurrent test puts one run in `running` and starts 20 goroutines that
 all try to move it to a terminal status (`succeeded`, `failed`, `cancelled`,
 `timed_out`). Exactly one should win. With read-then-write, the test failed
-3 times out of 3, and **up to 19 of the 20 goroutines "won."** They all read
+3 times out of 3, and up to 19 of the 20 goroutines "won." They all read
 `running` before any of them wrote.
 
 The same rule applies to the in-memory store used in unit tests: the status
@@ -138,13 +138,13 @@ WHERE id = $1 AND status = $2::text
 ```
 
 This is where the CHECK constraints come back. They can't police transitions,
-but they **check that each transition leaves a valid row**. A test walks every
+but they check that each transition leaves a valid row. A test walks every
 edge of the graph, and a mistake in one of these `CASE` expressions fails
 immediately with `23514` (`check_violation`). When I broke `finished_at` on
 purpose so it was never set, that test failed on `runs_finished_at_iff_terminal`.
 
-So each layer does its own job: **the schema guarantees every row is valid,
-and the conditional `UPDATE` guarantees every transition is allowed.**
+So each layer does its own job: the schema guarantees every row is valid,
+and the conditional `UPDATE` guarantees every transition is allowed.
 
 ## Two type errors on the way
 
@@ -177,6 +177,6 @@ with a real type like `now()`.
 
 The allowed transitions live in a Go `map[Status][]Status`, and
 `CanTransition` reads it. The test checks all 36 `from → to` pairs against a
-table that's **typed out again inside the test**, copied from the lifecycle
+table that's typed out again inside the test, copied from the lifecycle
 document rather than built from the map. If the test read the same map, a
 typo in the map would show up in the test too, and the test would pass.

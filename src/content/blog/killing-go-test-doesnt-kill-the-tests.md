@@ -24,7 +24,7 @@ run your tests itself.
 ## `go test` is a parent process
 
 `go test` compiles each package into a test binary and runs that binary as a
-**child process**. If a test starts its own processes, those are children of
+child process. If a test starts its own processes, those are children of
 the test binary. A hanging test ends up as a process tree:
 
 ```
@@ -62,7 +62,7 @@ Two different failures come from the same cause:
 - **In local directory mode** (`go test` with no package arguments), the test
   binary writes straight to the stdout that `go` inherited, which is our pipe.
   Kill `go` and the test binary still holds the write end open. `Run` reads
-  the pipe until EOF, and EOF only comes when **every** process holding the
+  the pipe until EOF, and EOF only comes when every process holding the
   pipe has exited. So `Run` blocks until the hanging test finishes, which
   could be never.
 
@@ -92,7 +92,7 @@ cmd.WaitDelay = time.Second
 - **`WaitDelay`** is the backstop. A process can leave the group (with
   `setsid`, for example) and keep the pipe open. `WaitDelay` limits how long
   `Wait` keeps waiting for the pipe to close after the kill. As the table
-  shows, it **doesn't** kill anything. It only stops your code from waiting
+  shows, it doesn't kill anything. It only stops your code from waiting
   forever.
 
 I send `SIGKILL` right away, not `SIGTERM` followed by a grace period. A
@@ -148,7 +148,7 @@ func runStep(...) Step {
 }
 ```
 
-The tests showed empty output and 0 ms. `return st` copies the value **before**
+The tests showed empty output and 0 ms. `return st` copies the value before
 deferred functions run, so the `defer` was changing a variable nobody read
 anymore. A deferred function can only change what's returned if the result is
 named:

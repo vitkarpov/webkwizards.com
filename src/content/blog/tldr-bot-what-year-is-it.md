@@ -38,7 +38,7 @@ The rule had a second problem. When the model reaches for "this year", it has
 nothing to go on. It has no clock. Its sense of "now" comes from its training
 data, which ended some time before the model was released. My prompt never
 said what day it was, so the model used the last year it knew well. To the
-model, 2025 wasn't made up. It was its best guess.
+model, 2025 was its best guess at the current year.
 
 So the fix was simple: tell the model what the date is.
 

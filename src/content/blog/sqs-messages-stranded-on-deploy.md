@@ -34,8 +34,8 @@ sequence:
 
 1. ECS started replacing the API tasks and took the old task out of the load
    balancer.
-2. The old task spent about three and a half minutes **draining connections**.
-3. During that time it was still running, so it **kept polling SQS**. It
+2. The old task spent about three and a half minutes draining connections.
+3. During that time it was still running, so it kept polling SQS. It
    processed two more messages and picked up a third.
 4. Then ECS terminated it, with that third message still in its hands.
 
@@ -52,7 +52,7 @@ That gap is your chance to shut down cleanly. Sky's Node app had no `SIGTERM`
 handler, so it never used it.
 
 There's a second detail that's easy to miss. Sky's entrypoint script ends with
-`exec "$@"`, which makes Node **PID 1** in the container. Linux doesn't apply a
+`exec "$@"`, which makes Node PID 1 in the container. Linux doesn't apply a
 signal's default action to PID 1. A normal process with no handler is killed by
 `SIGTERM`, but PID 1 with no handler simply ignores it. Either way the outcome
 is the same: whatever the worker is doing gets cut off, either now or when
@@ -60,7 +60,7 @@ is the same: whatever the worker is doing gets cut off, either now or when
 
 On a queue with a 30-second visibility timeout you'd barely notice. On a queue
 with a 15-minute timeout, a document sits half-processed for a quarter of an
-hour after **every** deploy. Users see it as "processing seems stuck
+hour after every deploy. Users see it as "processing seems stuck
 sometimes", and nobody connects it to a deploy that finished ten minutes
 earlier.
 

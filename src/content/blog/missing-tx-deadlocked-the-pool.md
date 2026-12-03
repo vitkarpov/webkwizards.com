@@ -1,5 +1,5 @@
 ---
-title: "A missing `tx` didn't fail my test. It deadlocked my service"
+title: "A missing `tx` deadlocked my service, and my test just hung"
 description: "I broke a Postgres transaction on purpose and expected a red test. The test hung instead. One query that skipped the transaction made every pool connection wait on another, and Postgres had no way to tell."
 pubDate: 2026-11-11
 tags: ['Go', 'PostgreSQL', 'Reliability']
@@ -11,7 +11,7 @@ to land together, so they go in one transaction. Once the tests passed, I
 broke the code on purpose to make sure they would notice.
 
 The change was one word: I replaced `tx.Exec` with `s.pool.Exec` for the
-`checks` insert. I expected a red test. What I got was a test that **hung**.
+`checks` insert. I expected a red test. What I got was a test that hung.
 
 ## The code, and the one-word bug
 
@@ -56,8 +56,8 @@ WHERE datname = current_database() AND pid <> pg_backend_pid();
 ```
 
 Eleven sessions, all `idle in transaction`, all waiting on `ClientRead`, and
-`blocked_by` empty for every one. None of them was waiting on a lock. **Each
-one was waiting for the client to send its next query.** From Postgres's
+`blocked_by` empty for every one. None of them was waiting on a lock. Each
+one was waiting for the client to send its next query. From Postgres's
 point of view nothing was wrong. It had eleven open transactions and was
 waiting for the application to continue them.
 
@@ -72,14 +72,14 @@ through these steps:
 
 1. `BeginFunc` takes a connection from the pool and opens a transaction.
 2. The `runs` insert runs on that connection.
-3. The `checks` insert asks the **pool** for a second connection.
+3. The `checks` insert asks the pool for a second connection.
 
 With 11 or more concurrent calls, step 1 uses up all 11 connections. Every
 goroutine then blocks in step 3, waiting for a connection that only another
 goroutine can release. None of them will, because each is waiting for its own
 second connection.
 
-This is a classic deadlock, but it happens **in Go, not in the database**.
+This is a classic deadlock, but it happens in Go, not in the database.
 Postgres has a deadlock detector, and it would break a cycle of transactions
 waiting on each other's row locks. Here no transaction waits on a lock, so
 the detector has nothing to find. The pool doesn't detect it either: it just
@@ -141,7 +141,7 @@ up in a few places:
 
 ## Why the hang was the better outcome
 
-The test I expected to fail didn't fail. It hung. A hang made it obvious that
+I expected the test to fail. It hung. A hang made it obvious that
 something was fundamentally wrong, while an occasional FK error would have
 been easy to dismiss.
 

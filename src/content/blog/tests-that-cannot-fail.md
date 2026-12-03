@@ -6,7 +6,7 @@ tags: ['Testing', 'Go']
 ---
 
 There's one habit from building my CI service that I'd keep on any project.
-**After writing a test, break the code it covers and watch the test fail.**
+After writing a test, break the code it covers and watch the test fail.
 If it doesn't fail, the test is checking something other than what I think.
 
 That's mutation testing done by hand. There are tools that automate it, but
@@ -27,7 +27,7 @@ defer s.mu.Unlock() // should be RUnlock
 The first `GET /runs/{id}` would have crashed the server with
 `fatal error: sync: Unlock of unlocked RWMutex`. That's a fatal error, not a
 panic, so `recover` can't catch it. A plain unit test does catch this one.
-But a store with **no** mutex at all would have passed every test, because
+But a store with no mutex at all would have passed every test, because
 every call came from a single goroutine.
 
 Coverage tells you which lines ran. It doesn't tell you the code is correct.
@@ -69,7 +69,7 @@ pointed me to it.
 
 The job queue's claim query relies on `FOR UPDATE SKIP LOCKED`. When I removed
 it, the first version of the concurrency test, 20 goroutines making one claim
-each, caught the duplicate claim only **about one time in three**.
+each, caught the duplicate claim only about one time in three.
 
 The test's connection pool had 4 connections. At most 4 claims reached the
 database at once, and only at the very beginning. After that the goroutines
@@ -89,8 +89,8 @@ Postgres. The dispatcher has a rule: if the run's lease has expired, don't
 touch the run, because another worker may own it now. When I removed that
 check:
 
-- the **in-memory** run of the test failed, as it should;
-- the **Postgres** run **passed**.
+- the in-memory run of the test failed, as it should;
+- the Postgres run passed.
 
 It passed by accident. With an expired context, the Postgres `Transition` call
 failed before it even reached the database, so the run was left alone anyway.
@@ -102,7 +102,7 @@ that the real database happened to cover up.
 
 ## 6. A test that couldn't detect a slowdown
 
-The dispatcher should claim the next run **right away** after finishing one,
+The dispatcher should claim the next run right away after finishing one,
 and sleep for its poll interval only when the queue is empty. I added a pause
 after every claim. No test failed.
 
@@ -113,8 +113,8 @@ and the pause mutation fails it.
 
 ## 7. A mutation that should *not* fail
 
-Removing `SKIP LOCKED` but keeping `FOR UPDATE` makes the queue **slower but
-still correct**. Workers wait on a locked row instead of skipping it. The
+Removing `SKIP LOCKED` but keeping `FOR UPDATE` makes the queue slower but
+still correct. Workers wait on a locked row instead of skipping it. The
 concurrency test passes, and that's the right result: it tests correctness.
 If it failed, it would be testing something it shouldn't.
 
@@ -130,7 +130,7 @@ noticing that the Postgres tests never ran.
 
 They now use a build tag instead. `make test` runs the unit tests with no
 Docker needed. `make test-integration` adds `-tags integration`, starts
-Postgres in a container, and **fails** if Docker isn't there. A command that
+Postgres in a container, and fails if Docker isn't there. A command that
 says it runs the integration tests shouldn't be able to skip them silently.
 
 ## What the eight cases have in common

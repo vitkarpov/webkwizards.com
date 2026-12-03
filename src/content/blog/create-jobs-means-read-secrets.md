@@ -14,8 +14,8 @@ about how that worker reports its result.)
 The code under test is untrusted by definition. An agent can write a test
 that does anything a Go program can do, and `go test` will run it. So the
 second thing to get right, after the result, is what that code can reach. The
-first requirement on my list was simple: **the worker must not be able to read
-secrets.**
+first requirement on my list was simple: the worker must not be able to read
+secrets.
 
 I set that up, proved it from inside a Pod, and ticked the box. Then I found
 that the control plane, which `kubectl auth can-i` said couldn't read a single
@@ -46,8 +46,8 @@ metadata:
 automountServiceAccountToken: false
 ```
 
-Setting it in both places isn't redundant. **The Pod's setting overrides the
-ServiceAccount's**, so the ServiceAccount setting alone wouldn't stop a Pod that
+Setting it in both places isn't redundant. The Pod's setting overrides the
+ServiceAccount's, so the ServiceAccount setting alone wouldn't stop a Pod that
 asks for the token. And a dedicated ServiceAccount, instead of the namespace's
 `default`, means that permissions someone later grants to `default` for some
 unrelated reason don't end up with the code under test.
@@ -83,7 +83,7 @@ on purpose:
 
 Without a token, the check is `system:anonymous` to the API server. With a
 token, it's a ServiceAccount with no permissions. Either way it gets 403.
-**Two independent layers both hold**, so turning one of them off by mistake
+Two independent layers both hold, so turning one of them off by mistake
 doesn't open anything.
 
 I ticked "the worker can't read secrets" and moved on.
@@ -130,8 +130,8 @@ no
 
 `can-i` says no, and the secret is in the logs.
 
-**RBAC authorizes the request, not what's in it.** The API server checked
-that the control plane may create Jobs in `agentic-ci-runs`, and it may. Then
+RBAC authorized the request and never looked at what was in it. The API server
+checked that the control plane may create Jobs in `agentic-ci-runs`, and it may. Then
 the Job controller created the Pod, and the kubelet mounted the secret. Nobody
 in that chain asked whether the control plane could read secrets, because it
 never read one through the API.
@@ -141,7 +141,7 @@ through `env[].valueFrom.secretKeyRef` or `envFrom[].secretRef`, or run as any
 ServiceAccount in the namespace with its token mounted. Kubernetes documents
 this in its [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/):
 permission to create workloads in a namespace implicitly gives access to its
-secrets and ServiceAccounts. I'd read that page before. I just hadn't applied
+secrets and ServiceAccounts. I'd read that page before, but hadn't applied
 it to my own Role.
 
 And RBAC can't express the rule I actually wanted. There is no way to say "may
@@ -160,9 +160,9 @@ above. The control plane can, in two ways:
   user add an env variable or a volume. The control plane builds Pod specs from
   outside input all day.
 
-So the risk isn't really that an attacker will escape the sandbox. It's that
-my own code will one day put something into a Job that it shouldn't, and
-nothing will stop it.
+So the risk I care about is my own code one day putting something into a Job
+that it shouldn't, with nothing to stop it. Escaping the sandbox is the less
+likely case.
 
 ## The fix: check what's in the Job
 
@@ -171,8 +171,8 @@ Checking the contents of a request is admission's job. Since Kubernetes 1.30,
 [CEL](https://kubernetes.io/docs/reference/using-api/cel/) that the API server
 evaluates itself, with no webhook to deploy. I added two policies.
 
-**The first one: Jobs from the control plane must look like the ones it's
-supposed to build.**
+The first policy says Jobs from the control plane must look like the ones it's
+supposed to build.
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -239,7 +239,7 @@ A `ValidatingAdmissionPolicyBinding` with a `namespaceSelector` limits it to
   `request.userInfo.username`. A cluster-admin can read secrets directly
   anyway, and my hand-written example Jobs use other images.
 
-**The second one: no Secrets in `agentic-ci-runs` at all, for anyone.**
+The second policy says there are no Secrets in `agentic-ci-runs` at all, for anyone.
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -307,8 +307,8 @@ whose bugs it's supposed to catch.
 ## Test the control plane with its own credentials
 
 I found the gap by accident. One habit from this exercise I'll keep
-on purpose: **run the control plane with its own ServiceAccount's token, not
-your admin kubeconfig.** On a laptop, the control plane uses
+on purpose: run the control plane with its own ServiceAccount's token, not
+your admin kubeconfig. On a laptop, the control plane uses
 `~/.kube/config`, which in kind means cluster-admin. Everything works, and
 that proves nothing about the Role.
 
@@ -330,7 +330,7 @@ Role is enough for the real workflow, and, as above, what else it lets you do.
 I also labeled the namespace with Pod Security `restricted` and gave it a
 ResourceQuota. Each of them broke something I'd already built.
 
-**Pod Security admission applies to every Pod, no matter who creates it.**
+Pod Security admission applies to every Pod, no matter who creates it.
 With `pod-security.kubernetes.io/enforce: restricted`, the API server rejects
 any Pod that could run as root, add capabilities or escalate privileges. That
 holds whether the Pod comes from the control plane, a bug, or a person with
@@ -338,7 +338,7 @@ holds whether the Pod comes from the control plane, a bug, or a person with
 `golang:1.27` runs as root by default. It needed `runAsUser`, `HOME=/tmp`,
 `seccompProfile: RuntimeDefault` and `capabilities.drop: [ALL]`.
 
-**A quota on `limits.X` requires every Pod to set `limits.X`.** I capped
+A quota on `limits.X` requires every Pod to set `limits.X`. I capped
 ephemeral storage for the whole namespace, because the checkout and the Go
 build cache go to the node's disk, and I had already filled that disk once.
 After that, every Pod without an `ephemeral-storage` limit was rejected,
@@ -361,7 +361,7 @@ Isolation is layers, and a few are still missing:
 
 The main lesson from this one: `kubectl auth can-i` answers exactly the
 question you ask it. It said the control plane couldn't read secrets, and
-that was true. I just asked the wrong question. **Whoever can create Pods in a
+that was true, but it was the wrong question. Whoever can create Pods in a
 namespace, directly or through a Job, Deployment or CronJob, can read
-everything that namespace holds.** Keep that namespace empty, and check what
+everything that namespace holds. Keep that namespace empty, and check what
 goes into the Pod template, not just who sends it.

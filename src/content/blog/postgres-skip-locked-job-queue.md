@@ -87,7 +87,7 @@ WHERE id = (SELECT ...) AND status = 'queued'
 ```
 
 This gets rid of the duplicates. The re-check now sees `running` and the
-second worker updates nothing. But that worker gets **zero rows back**, and
+second worker updates nothing. But that worker gets zero rows back, and
 zero rows means "the queue is empty." In my run, 7 of the 8 workers gave up
 while jobs were still waiting. A single worker drained the rest of the queue
 on its own, about eight times slower.
@@ -100,7 +100,7 @@ one worker's worth.
 ### `FOR UPDATE` alone is correct, but forms a line
 
 With `FOR UPDATE` and no `SKIP LOCKED`, the first worker locks the oldest
-row. Every other worker that picked the same row **waits** for that lock.
+row. Every other worker that picked the same row waits for that lock.
 After the commit, they re-check `status = 'queued'` (it's part of the
 subquery now), drop the row, and move on to the next one.
 
@@ -125,7 +125,7 @@ until the queue is empty. It asserts that every run was claimed by exactly one
 worker. With `FOR UPDATE SKIP LOCKED` removed, it fails 5 times out of 5.
 
 The first version of the test was weaker. It started 20 goroutines that each
-made **one** claim, and it caught the duplicate only about one time in three.
+made one claim, and it caught the duplicate only about one time in three.
 The test's connection pool had 4 connections, so at most 4 claims reached the
 database at once, and only at the very start. Having workers drain the queue
 creates a race for every run instead of only the first one.

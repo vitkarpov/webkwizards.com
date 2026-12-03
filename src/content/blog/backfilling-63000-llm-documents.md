@@ -90,12 +90,12 @@ If someone saved the section in between, `updatedAt` no longer matches and
 the update touches zero rows. The backfill counts a conflict and moves on, and
 the next run picks that row up, since it still matches the selection query.
 
-Notice that the write sets `updatedAt` to its **old** value. The backfill
-isn't an edit. If it bumped the timestamp, every editor that also uses
+The write sets `updatedAt` to its old value, because a backfill is
+maintenance and not a user edit. If it bumped the timestamp, every editor that also uses
 `updatedAt` as its compare-and-swap token would see a conflict it didn't
 cause, and the section would look recently edited to anyone sorting by it.
 
-## A dry run that logs structure, not text
+## A dry run that logs structure only
 
 Normalizing old content changes how some of it looks. That's the point. But
 someone should look at what changes before it happens. So the backfill has a
@@ -103,7 +103,7 @@ dry-run mode that writes nothing and logs every row whose block structure
 would change.
 
 These are medical and legal reports, so the log can't contain any text. It
-logs the **shape** of the document instead, meaning node types nested without
+logs the shape of the document instead, meaning node types nested without
 content:
 
 ```json
