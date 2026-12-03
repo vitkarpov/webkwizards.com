@@ -216,16 +216,16 @@ request returned the new spec. If a
 frontend build depends on a backend change, wait for the rollout to finish,
 not just for the deploy job to go green.
 
-## The takeaway
+## Where else this hides
 
-If your REST types come from a spec, look at what *doesn't*: WebSocket
-messages, queue payloads, webhook bodies, `postMessage` events. Each of those
+My REST types came from a spec. What didn't: WebSocket messages, and the same
+goes for queue payloads, webhook bodies and `postMessage` events. Each of those
 is a contract with a hand-written copy on each side, and the compiler can't
 compare them.
 
 Runtime validation doesn't fix that by itself. A validator built from a
 hand-written type will strictly enforce that type, and if the type is wrong, it
-turns a mismatch into messages dropped without a word. Put the shapes where
-both sides generate from them. The schemas don't have to be referenced by any
-endpoint to be useful. Then break the contract on purpose, once from each side,
-to check that the build notices.
+turns a mismatch into messages dropped without a word. So the shapes now live
+where both sides generate from them. The schemas don't have to be referenced by
+any endpoint to be useful. Then I broke the contract on purpose, once from each
+side, to check that the build notices.

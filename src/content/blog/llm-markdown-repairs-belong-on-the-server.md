@@ -165,15 +165,14 @@ Removing the UI fallback for sections without a tree is its own PR, after the
 backfill is verified. While some records have trees and some don't, the
 fallback is what keeps the old ones rendering.
 
-## The takeaway
+## What I'd do from the start
 
-If your product renders LLM output, you're going to write repair code. The
-mistake isn't writing it. The mistake is letting it live wherever the content
-happens to be displayed, because the day someone adds a smarter path that
-skips that place, the repairs silently stop running.
+Any product that renders LLM output ends up with repair code. Mine lived
+wherever the content happened to be displayed, and the day someone adds a
+smarter path that skips that place, the repairs silently stop running.
 
-Pick one place where raw model output becomes structured data, put every
-repair there, version what it produces, and treat everything downstream as a
-renderer. And before you port the repairs, write down what "same output"
-means as a shared test corpus. That corpus is the only way to know the port
-didn't change anything.
+Now there's one place where raw model output becomes structured data. Every
+repair lives there, what it produces is versioned, and everything downstream
+is a renderer. If I did it again, I'd write down what "same output" means as
+a shared test corpus before porting any repair. That corpus is the only way to
+know the port didn't change anything.

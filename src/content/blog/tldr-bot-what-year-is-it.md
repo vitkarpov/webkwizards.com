@@ -126,17 +126,18 @@ reached this point 😭".
 "The best career strategy of 2026." The model still uses a year when the joke
 calls for one. Now the year is right.
 
-## What I'd take from this
+## What I'd remember
 
-- **A model has no clock.** If the date matters at all, put it in the prompt.
-  Otherwise the model guesses from its training data, and it sounds just as
-  sure as when it's right.
-- **A rule against making things up only holds back.** It can't give the model
-  a fact it doesn't have. If the model keeps inventing something, check
-  whether you can just give it the real value.
-- **"The date" can mean more than one date.** For forwarded content, the date
-  it was written and today's date are different facts. Telegram gives you
-  both.
+A model has no clock. If the date matters at all, put it in the prompt.
+Otherwise the model guesses from its training data, and it sounds just as sure
+as when it's right.
+
+My rule against inventing facts could only hold the model back. It couldn't
+give it a fact it didn't have. If a model keeps inventing something, check
+whether you can just give it the real value.
+
+And "the date" can mean more than one date. For forwarded content, when it was
+written and today's date are different facts, and Telegram gives you both.
 
 This won't stop every invented detail. The model can still name the wrong
 year, and the "80 square meter" flat from last week's testing has nothing to

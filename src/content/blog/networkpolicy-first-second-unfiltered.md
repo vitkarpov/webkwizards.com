@@ -316,12 +316,11 @@ canary should be the destination you least want reached.
 Next, the gate goes into the Job spec the control plane builds, and into the
 admission policy that checks it.
 
-## What I'm keeping from this
+## The probe
 
-**A policy that exists isn't the same as a policy in effect.** Probe it from
-inside a Pod, and probe it at the moment your untrusted code starts, not five
-seconds later. My first probe had a `sleep` to "let the network come up," and
-it hid exactly the part that mattered.
+I now probe a policy from inside a Pod, at the moment the untrusted code
+starts, not five seconds later. My first probe had a `sleep` to "let the
+network come up," and it hid exactly the part that mattered.
 
 The full probe is
 [`deploy/examples/netpol-window.yaml`](https://github.com/vitkarpov/agentic-ci/blob/main/deploy/examples/netpol-window.yaml)

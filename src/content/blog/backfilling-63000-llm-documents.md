@@ -1,6 +1,6 @@
 ---
 title: "Backfilling 63,000 LLM-written documents without overwriting a single edit"
-description: "Sky now stores a normalized, versioned syntax tree for every generated report section. Existing sections needed one too. Here's how the backfill avoided users' edits, why its dry run logged structure instead of text, and the two bugs it caught first."
+description: "Sky now stores a normalized, versioned syntax tree for every generated report section. Existing sections needed one too. I backfilled 63,238 of them in production without overwriting an edit, using a dry run that logs structure instead of text. The dry run caught two bugs first."
 pubDate: 2027-01-13
 tags: ['AI', 'PostgreSQL', 'Architecture']
 ---
@@ -11,10 +11,11 @@ At Sky, every generated report section is now normalized once, parsed into an
 MDAST tree, and stored with an integer `mdastVersion`. The browser renders the
 tree and stops repairing anything.
 
-That covers new content. Existing sections still needed the same treatment:
-some had a tree built from raw, unrepaired Markdown, and most had no tree at
-all. This post is about the backfill that fixed them: 16,347 sections on dev,
-63,238 in production, with zero overwritten edits.
+That only covers new content. Existing sections still needed a tree: some had
+one built from raw, unrepaired Markdown, and most had none. So I wrote a
+backfill and ran it over 16,347 sections on dev and 63,238 in production.
+Users edit sections all the time, so what I designed around was not
+overwriting an edit that landed mid-run. None was overwritten.
 
 ## Pick rows by what's out of date
 
@@ -196,21 +197,14 @@ them change the same few ways:
 About one in ten rebuilt sections kept exactly the same shape and just got a
 better tree.
 
-## What made it boring
+## Next time
 
-A backfill over production content should be uneventful, and this one was. I
-think three choices made that possible:
+The production run had no conflicts, but nothing in the design relied on that.
+A killed run can simply be started again, and every write checks `updatedAt`.
 
-1. **Select by state, not by progress.** With no progress table or checkpoint
-   file, a killed run isn't a problem, and a second run is a no-op.
-2. **Make every write conditional, and don't pretend to be an edit.** Zero
-   conflicts happened, but the run didn't depend on that.
-3. **Review a dry run you're allowed to read.** Logging the shape of each
-   document instead of its text made the diff reviewable without touching
-   anyone's data. It also caught two normalizer bugs before they reached a
-   single stored row.
-
-The version number is what turns all of this into routine maintenance. The
-next time a model finds a new way to break Markdown, the fix bumps the
-version, and the same backfill, with the same dry run, brings every stored
-section up to date.
+The next time a model finds a new way to break Markdown, I'll fix the
+normalizer and bump `MDAST_VERSION`. Every tree built by the old version will
+match the selection query again, and the same backfill, with the same dry run,
+will bring the stored sections up to date. I've already done this once: the two
+fixes from the dry run moved the version to 2, and the next run re-checked all
+16,347 dev sections with no new code.

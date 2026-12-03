@@ -153,16 +153,16 @@ use that route, and each one now runs at the reasoning level its config asks
 for instead of whatever the model defaults to. A parameter that's ignored
 doesn't break anything until you stop ignoring it.
 
-## The takeaway
+## Next time
 
-When an LLM feature "does nothing", the model ignoring the prompt is the most
-satisfying explanation and the easiest one to act on. It's also cheap to test:
-make the exact production call and look at what comes back. Here it saved me
-from shipping a prompt change that would have passed on short sections and
-failed again on the next long report.
+When an LLM feature "does nothing", I'll make the exact production call before
+I touch the prompt. It takes a few minutes, and here it saved me from shipping
+a prompt change that would have passed on short sections and failed again on
+the next long report.
 
-Then check how the response ended, not only what it says. Every major LLM API
-tells you why generation stopped. For structured output, anything other than a
-normal stop means the JSON is broken before you parse it. Check that once, in
-the layer every call goes through, and set the token limit for the size of the
-output you expect, not the size of the prompt.
+I'll also look at how the response ended, not only what it says. Every major
+LLM API reports why generation stopped, and for structured output anything
+other than a normal stop means the JSON is broken before you parse it. The
+gateway now checks that in the one layer every call goes through, and the
+format config sets its token limit for the size of the output, not the size of
+the prompt.

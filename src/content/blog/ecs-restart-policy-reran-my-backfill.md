@@ -186,30 +186,29 @@ After that change, the dev backfill ran for real: 8 minutes, exit code 0, and
 the task stopped on its own. Production later took 38 minutes for 63,238
 sections, and it also started exactly once.
 
-## What I took from it
+## What I'd check next time
 
-**Override the container's memory, not only the task's.** On Fargate the
-task size is what you pay for, and the container's `memory` is what the
-kernel enforces. If the container definition sets a hard limit, raising only
-the task size changes nothing except the bill.
+On Fargate the task size is what you pay for, and the container's `memory` is
+what the kernel enforces. If the container definition sets a hard limit,
+raising only the task size changes nothing except the bill, so I override both.
 
-**Check the restart policy before reusing a service's task definition.** A
-policy that's right for a service is wrong for a job. A crashed job gets
-restarted, and a finished one gets restarted too. If you use the
-`terraform-aws-modules/ecs` module, it's on unless you turned it off.
+I also check the restart policy before reusing a service's task definition. A
+policy that's right for a service is wrong for a job: a crashed job gets
+restarted, and a finished one gets restarted too. With the
+`terraform-aws-modules/ecs` module it's on unless you turned it off.
 
-**A restart hides the first exit code.** The task status shows how the last
-run of the container ended. If anything restarts a container, whether a
-policy, a supervisor or a wrapper script, the reason the first run ended is
-only in its logs, and an OOM kill leaves nothing there. That's the same
-lesson as [Kubernetes Jobs](/blog/kubernetes-job-exit-code-is-lying/): the
-exit code is a poor channel for "what happened".
+The restart is also what hid the first exit code. The task status shows how
+the last run of the container ended. If anything restarts a container, whether
+a policy, a supervisor or a wrapper script, the reason the first run ended is
+only in its logs, and an OOM kill leaves nothing there. It's the same problem
+as with [Kubernetes Jobs](/blog/kubernetes-job-exit-code-is-lying/): the exit
+code is a poor channel for "what happened".
 
-**A lock held by a dead process looks like contention.** The lock did its job
-and stopped a second run. But the message assumed the holder was alive. If I
-built the lock again, I'd store the holder's task ID as its value and log it
-when refusing. "Held by task `decb6de5`" would have pointed straight at this
-very task, and the OOM.
+The lock did its job and stopped a second run, but its message assumed the
+holder was alive, so a lock held by a dead process looked like contention. If
+I built it again, I'd store the holder's task ID as the lock's value and log
+it when refusing. "Held by task `decb6de5`" would have pointed straight at
+this very task, and the OOM.
 
 Neither problem was in the backfill code. Both came from defaults that are
 right for the service this task definition was written for.

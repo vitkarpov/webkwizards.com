@@ -201,13 +201,13 @@ the formatted text and saved nothing, so there was nothing on the server to
 move. The table ships empty, every read falls back to the generated summary,
 and rows appear the first time someone presses Format or Regenerate.
 
-## The takeaway
+## Why the content key wasn't enough
 
 Saving the result of a slow call turns it into a write that lands long after
 its inputs were read. Anything that changes those inputs in the meantime has
 to be detectable at write time.
 
-A content-based key is great for invalidation, but it only sees changes to the
+A content-based key is good for invalidation, but it only sees changes to the
 inputs it hashes. If an operation can change the output while keeping the
 inputs, like a regenerate, a retry or a model change, you need something that
 moves when the output moves. Here that was an integer, a conditional

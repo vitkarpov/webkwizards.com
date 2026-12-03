@@ -166,11 +166,10 @@ The prompt, the model and the instruction limit are the same. The log line
 still records the entity and the lengths of the content and the instructions,
 not the text: summaries of legal files don't belong in logs, saved or not.
 
-## The takeaway
+## Four questions before saving a result
 
-Persisting a result changes an endpoint's threat model even when its code
-barely changes. Before you start saving something you used to just return, go
-through four questions:
+Saving the result changed this endpoint's threat model, though its code barely
+changed. Before I save something that used to just be returned, I now ask:
 
 1. **Where does the input come from?** If the client supplies it, the client
    now decides what gets saved. Read it on the server instead.

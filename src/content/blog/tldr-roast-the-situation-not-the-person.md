@@ -197,16 +197,18 @@ your AWS CLI is a bit old, `aws bedrock list-inference-profiles` doesn't exist
 yet. A tiny `converse` call with `maxTokens: 5` was the quickest way to check
 access.
 
-## What I'd take from this
+## What changed the jokes
 
-- **Decide whose side the bot is on.** "Be funny" isn't a spec. "Be the friend
-  who complains along with you" is, and it changed every joke.
-- **Say what each input is for.** Context that's meant as background will be
-  used as the punchline unless you say otherwise.
-- **Leave out what the model doesn't need.** A name in the prompt is an
-  invitation to use it.
-- **Use the cheap model where it's good enough.** Summaries stay on Nova Lite,
-  and only the part that needs wit pays for a bigger model.
+Deciding whose side the bot is on changed every joke. "Be funny" isn't a spec.
+"Be the friend who complains along with you" is.
+
+Two smaller things followed from that. Context meant as background gets used
+as the punchline unless the prompt says what each input is for. And a name in
+the prompt is an invitation to use it, so I left out what the model doesn't
+need.
+
+Summaries stay on Nova Lite, and only the part that needs wit pays for a
+bigger model.
 
 The code, the prompt and the Terraform are on
 [GitHub](https://github.com/vitkarpov/tldr). The prompt is in

@@ -139,12 +139,11 @@ up in a few places:
 - **Test concurrently.** Here the concurrent contract test helped me. Without
   it I'd only have seen the FK error, and probably blamed the test data.
 
-## The takeaway
+## Why the hang was the better outcome
 
-The test I expected to fail didn't fail. It hung. That was the better outcome,
-because a hang made it obvious that something was fundamentally wrong, while an
-occasional FK error would have been easy to dismiss.
+The test I expected to fail didn't fail. It hung. A hang made it obvious that
+something was fundamentally wrong, while an occasional FK error would have
+been easy to dismiss.
 
-If you take one thing from this: **a query that skips the transaction isn't a
-small mistake.** Under load it can stall the whole service, and Postgres won't
-tell you.
+A single query outside the transaction looked like a small mistake. Under load
+it can stall the whole service, and Postgres won't tell you.
