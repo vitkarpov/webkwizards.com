@@ -145,5 +145,5 @@ I expected the test to fail. It hung. A hang made it obvious that
 something was fundamentally wrong, while an occasional FK error would have
 been easy to dismiss.
 
-A single query outside the transaction looked like a small mistake. Under load
-it can stall the whole service, and Postgres won't tell you.
+Under load, a single query outside the transaction can stall the whole
+service, and Postgres won't tell you.

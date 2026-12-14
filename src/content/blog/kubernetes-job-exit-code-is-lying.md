@@ -139,14 +139,14 @@ retries and the pauses between them, so it takes precedence over
 
 Two conclusions came out of these experiments.
 
-**The Pod's exit code is a poor channel for the result.** "The tests failed",
+The Pod's exit code is a poor channel for the result. "The tests failed",
 "the container ran out of memory", "it hit the deadline", and "the network was
 down during clone" all end up as the same `Failed`. A CI system has to
 distinguish *your code is broken* from *we couldn't check your code*. The first
 is feedback for the author. The second is our problem, and a candidate for a
 retry.
 
-**Pod logs aren't storage.** They disappear with the Pod: after the TTL, at
+Pod logs aren't storage. They disappear with the Pod: after the TTL, at
 the deadline, or when someone deletes the Job. If the result lives only in the
 logs, you have to collect it before any of that happens, and in the deadline
 case you might not get the chance.
@@ -190,7 +190,7 @@ the code. The overall status is chosen in this order: `timed_out` if any step
 timed out, otherwise `error` if any step errored or was skipped, otherwise
 `failed` if any step failed, otherwise `passed`.
 
-**An incomplete check outranks a failed one.** If the build failed and the run
+An incomplete check outranks a failed one. If the build failed and the run
 then hit its deadline before the tests finished, reporting just `failed` would
 hide the fact that part of the code was never checked. (The worker keeps
 running the later steps after a failed build, because their output can still

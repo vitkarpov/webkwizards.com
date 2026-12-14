@@ -148,5 +148,3 @@ The habit itself costs a few minutes per test:
 3. Run it. If it's a concurrency test, run it several times.
 4. If the test still passes, the test is what needs fixing.
 5. Undo the mutation.
-
-Step 5 matters too.

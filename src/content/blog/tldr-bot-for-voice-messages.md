@@ -51,10 +51,10 @@ bot would happily answer twice.
 
 So the work is split in two:
 
-- The **webhook** checks the request and puts a job on SQS. It always returns
+- The webhook checks the request and puts a job on SQS. It always returns
   `200`, even when something goes wrong, because any other status gets the
   update redelivered, over and over.
-- The **worker** reads one job at a time and does the slow part.
+- The worker reads one job at a time and does the slow part.
 
 The difference is big. In practice the webhook finishes in about a quarter of
 a second, and the worker takes around 12 seconds, almost all of it waiting on
@@ -184,12 +184,12 @@ if ts, _ := strconv.ParseInt(exp.Value, 10, 64); ts > 0 && time.Now().Unix() > t
 The bot calls paid APIs, and it sits in a group full of people who find it
 very funny to press buttons. So it has more guards than it strictly needs:
 
-- **A fail-closed whitelist.** An empty list means nobody can use it. Both the
+- A fail-closed whitelist. An empty list means nobody can use it. Both the
   webhook and the worker check it, so a stray message on the queue can't
   spend anything.
-- **A `/chatid` command** that works everywhere, so you can find the ID to add
+- A `/chatid` command that works everywhere, so you can find the ID to add
   to the whitelist.
-- **A daily limit per chat** of 30 summaries, enforced by a single DynamoDB
+- A daily limit per chat of 30 summaries, enforced by a single DynamoDB
   update. It increments the counter and checks the limit in one call, so two
   requests at the same moment can't both slip through:
 
@@ -200,9 +200,9 @@ ConditionExpression: aws.String("attribute_not_exists(#c) OR #c < :max"),
 
   When the condition fails, the limit is reached, and the bot replies "Come
   back tomorrow, or (gasp) listen to it yourself."
-- **A 10-minute cap on media length.** Anything longer gets "That's not a voice
+- A 10-minute cap on media length. Anything longer gets "That's not a voice
   message, that's a podcast." 🎙️
-- **At most 2 workers at a time**, set on the SQS event source.
+- At most 2 workers at a time, set on the SQS event source.
 
 Rough cost: almost all of it is Transcribe, which charges per minute of audio.
 The LLM call is a fraction of a cent. Lambda, SQS, DynamoDB, and API Gateway
@@ -215,20 +215,20 @@ fast, and it handles Russian well. Swapping models is one Terraform variable.
 Most of the work went into the system prompt. These are the rules that made
 the biggest difference:
 
-- **Facts first, jokes around them.** Plans, times, places, and questions in the
+- Facts first, jokes around them. Plans, times, places, and questions in the
   message have to appear in the summary. A funny summary that leaves out
   "we're meeting at 7" isn't useful.
-- **Roast the rambling.** Tease the length and the drama, never the person.
+- Roast the rambling. Tease the length and the drama, never the person.
   No jokes about appearance, health, and so on.
-- **A fixed shape.** A one-line verdict, 2–5 short points, and an optional
+- A fixed shape. A one-line verdict, 2–5 short points, and an optional
   punchline, all under 120 words. Plain text, because Telegram doesn't render
   Markdown from a bot unless you ask it to.
-- **A "👉" line for the ask.** If the message has a question or request for the
+- A "👉" line for the ask. If the message has a question or request for the
   group, the summary ends with it, stated plainly. You can see it in the
   screenshot. This is the most useful line in the summary.
-- **Russian that sounds native.** Asking for Russian that sounds "native and
+- Russian that sounds native. Asking for Russian that sounds "native and
   colloquial, not like a translation" made the jokes much better.
-- **Don't laugh at recognition errors.** Transcripts are machine-generated, and
+- Don't laugh at recognition errors. Transcripts are machine-generated, and
   mocking the transcription's mistakes isn't fair to the speaker.
 
 The model also gets some context: who sent the message, who asked for the
@@ -302,15 +302,15 @@ chat.
 
 ## Small things that made it feel alive
 
-- **Silence has a reply.** If the transcript is under 3 characters, the bot
+- Silence has a reply. If the transcript is under 3 characters, the bot
   says it "listened carefully and heard… nothing. Pure, beautiful silence. 🦗"
-- **Russian plurals.** "10 минут", "2 минуты", "1 минута", "21 минута", but
+- Russian plurals. "10 минут", "2 минуты", "1 минута", "21 минута", but
   "11 минут". The rule depends on the last digit, with a special case for
   11–14. It's a tiny function, and it has a test, because getting it wrong in
   front of friends is embarrassing.
-- **`/summary@SomeOtherBot` is ignored.** Groups can have several bots, and
+- `/summary@SomeOtherBot` is ignored. Groups can have several bots, and
   answering commands meant for another bot is rude.
-- **Failures are announced once.** A job gets two attempts. On the last one the
+- Failures are announced once. A job gets two attempts. On the last one the
   worker tells the chat something broke and returns success, so SQS doesn't
   deliver it again and nobody gets the same apology twice. The SQS visibility
   timeout (6 minutes) is longer than the worker's timeout (5 minutes), so a

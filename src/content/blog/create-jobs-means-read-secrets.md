@@ -359,8 +359,7 @@ Isolation is layers, and a few are still missing:
 - **The kernel is shared.** A container isn't a VM. For code that's
   actively hostile, the next step is gVisor or Kata through `runtimeClassName`.
 
-The main lesson from this one: `kubectl auth can-i` answers exactly the
-question you ask it. It said the control plane couldn't read secrets, and
+`kubectl auth can-i` answers exactly the question you ask it. It said the control plane couldn't read secrets, and
 that was true, but it was the wrong question. Whoever can create Pods in a
 namespace, directly or through a Job, Deployment or CronJob, can read
 everything that namespace holds. Keep that namespace empty, and check what
