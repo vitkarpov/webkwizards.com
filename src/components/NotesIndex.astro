@@ -4,7 +4,7 @@ import { getAllTags, tagSlug, tagUrl, type Post } from '../lib/posts';
 
 interface Props {
   title: string;
-  description: string;
+  description?: string;
   posts: Post[];
   /** Tag label currently being filtered on; undefined for the full archive. */
   activeTag?: string;
@@ -17,7 +17,7 @@ const activeSlug = activeTag && tagSlug(activeTag);
 
 <div class="wrap page-head">
   <h1>{title}</h1>
-  <p>{description}</p>
+  {description && <p>{description}</p>}
 </div>
 
 {
@@ -41,13 +41,10 @@ const activeSlug = activeTag && tagSlug(activeTag);
 
 <div class="wrap">
   <section class="row">
-    <h2 class="label">
-      {activeTag ? 'Posts' : 'All posts'}
-      <small>{posts.length} {posts.length === 1 ? 'note' : 'notes'}</small>
-    </h2>
+    <h2 class="label">{activeTag ? 'Notes' : 'Archive'}</h2>
     <div class="body">
-      {posts.length > 0 ? <PostList posts={posts} /> : <p class="empty">No posts published yet. The first one is in the works.</p>}
-      {activeSlug && <p class="more"><a class="link" href="/blog/">← All posts</a></p>}
+      {posts.length > 0 ? <PostList posts={posts} /> : <p class="empty">No notes yet.</p>}
+      {activeSlug && <p class="more"><a class="link" href="/blog/">← All notes</a></p>}
     </div>
   </section>
 </div>

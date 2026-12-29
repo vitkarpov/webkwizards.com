@@ -1,9 +1,9 @@
 /** Single source of truth for site-wide strings used in metadata and links. */
 
 export const SITE_URL = 'https://webkwizards.com';
-export const SITE_TITLE = 'Viktor Karpov — Fractional CTO & Technical Advisor for AI Startups';
+export const SITE_TITLE = 'Viktor Karpov — Technical Advisor for AI Startups';
 export const SITE_DESCRIPTION =
-  'Fractional CTO and technical advisor for early-stage AI startups. 15 years building scalable, production-grade systems. Senior Backend Engineer at HubSpot, part-time CTO at sky-tech.ai, ex-Amazon.';
+  'Technical advisor for early-stage AI startups. 15 years building scalable, production-grade systems. CTO at sky-tech.ai, ex-Amazon.';
 
 export const AUTHOR = 'Viktor Karpov';
 

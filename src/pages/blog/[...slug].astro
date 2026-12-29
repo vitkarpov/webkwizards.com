@@ -37,11 +37,11 @@ const { title, description, pubDate, updatedDate, tags, draft, image } = post.da
 >
   <article>
     <header class="wrap post-head">
-      <p class="mono crumb"><a href="/blog/">← Notes</a></p>
+      <p class="fact crumb"><a href="/blog/">← Notes</a></p>
       <h1>{title}{draft && <span class="draft-flag">Draft</span>}</h1>
       <p class="lede">{description}</p>
 
-      <div class="post-meta mono">
+      <div class="post-meta fact">
         <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
         <span>{readingTime(post.body)}</span>
         {
@@ -88,8 +88,8 @@ const { title, description, pubDate, updatedDate, tags, draft, image } = post.da
       </div>
 
       <div class="post-end">
-        <a class="link" href="/blog/">← All posts</a>
-        <a class="link" href="/#contact">Need a hand with this? Book a call →</a>
+        <a class="link" href="/blog/">← All notes</a>
+        <a class="link" href="/#contact">Need a hand with this? Contact me →</a>
       </div>
 
       {
@@ -97,13 +97,13 @@ const { title, description, pubDate, updatedDate, tags, draft, image } = post.da
           <nav class="post-nav" aria-label="More posts">
             {older && (
               <a href={postUrl(older)}>
-                <span class="dir mono">← Older</span>
+                <span class="dir fact">← Older</span>
                 <span class="to-title">{older.data.title}</span>
               </a>
             )}
             {newer && (
               <a href={postUrl(newer)} class="next">
-                <span class="dir mono">Newer →</span>
+                <span class="dir fact">Newer →</span>
                 <span class="to-title">{newer.data.title}</span>
               </a>
             )}

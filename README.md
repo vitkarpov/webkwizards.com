@@ -1,6 +1,6 @@
 # webkwizards.com
 
-Landing page and blog for Viktor Karpov — Fractional CTO. A statically generated
+Landing page and blog for Viktor Karpov — technical advisor. A statically generated
 [Astro](https://astro.build) site served from S3 behind CloudFront, with
 infrastructure managed by Terraform.
 

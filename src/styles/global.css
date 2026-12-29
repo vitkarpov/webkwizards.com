@@ -1,8 +1,8 @@
 /* ==========================================================================
    Design tokens + shell shared by every page (landing, blog, 404).
 
-   A quiet, typographic page: warm paper, one serif for everything you read,
-   one monospace for the facts around it (dates, labels), one blue for links.
+   A quiet, typographic page: warm paper, one serif for all page text,
+   monospace for code only, one blue for links.
    Layout is a single narrow column with a label margin on the left, the way
    a printed CV or a man page sets its sections. Page-specific styles live in
    home.css / blog.css.
@@ -112,27 +112,21 @@ a { color: inherit; text-decoration: none; }
   border-top: 1px solid var(--line);
 }
 .label {
-  font-family: var(--mono);
-  font-size: var(--t-small);
+  font-size: var(--t-lead);
   font-weight: 500;
-  line-height: 1.4;
-  color: var(--ink-mute);
-  padding-top: 0.5rem;
+  line-height: 1.3;
 }
-.label small { display: block; font-weight: 400; margin-top: var(--s-1); }
 .body { min-width: 0; }
 @media (max-width: 46rem) {
   :root { --gut: var(--s-4); }
   .row { grid-template-columns: 1fr; row-gap: var(--s-4); padding-block: var(--s-7); }
-  .label { padding-top: 0; }
 }
 
-/* Mono fact line: dates, reading time, places. */
-.mono {
-  font-family: var(--mono);
-  font-size: var(--t-small);
+/* Fact line: dates, reading time, places. */
+.fact {
+  font-size: var(--t-meta);
   color: var(--ink-mute);
-  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- BUTTONS ---------- */

@@ -14,15 +14,11 @@ const services = [
   },
   {
     title: 'From prototype to production',
-    body: 'Take an LLM demo or notebook and turn it into a reliable, observable, secure product — evals, guardrails, latency and cost under control, not just a happy-path demo.',
-  },
-  {
-    title: 'Hands-on building',
-    body: 'I still write code. When the team is small, I build the hard parts myself — APIs, data pipelines, infra — and set the patterns the rest of the codebase follows.',
+    body: 'Review what it takes to turn an LLM demo or notebook into a reliable, observable, secure product: evals, guardrails, latency and cost.',
   },
   {
     title: 'Cloud, infra & DevOps',
-    body: 'AWS, Terraform/CDK, CI/CD, and observability done properly from day one. Ship fast without accumulating the kind of debt that stalls you six months in.',
+    body: 'Advice on AWS, Terraform/CDK, CI/CD, and observability from day one, so you ship fast without accumulating the kind of debt that stalls you six months in.',
   },
   {
     title: 'Team & hiring',
@@ -34,38 +30,17 @@ const services = [
   },
 ] as const;
 
-const engagements = [
-  {
-    mode: 'Advisory',
-    title: 'The sounding board',
-    meta: '~a few hours / week',
-    items: ['Architecture & stack reviews', 'Weekly strategy sessions', 'On-call for the big decisions', 'Hiring & interview support'],
-  },
-  {
-    mode: 'Fractional CTO',
-    title: 'Embedded leadership',
-    meta: '1–3 days / week',
-    items: ['Own the technical roadmap', 'Lead & mentor the team', 'Hands-on with the hard parts', 'Represent tech to investors'],
-  },
-  {
-    mode: 'Project',
-    title: 'Build the foundation',
-    meta: 'Fixed scope',
-    items: ['0→1 MVP or core system', 'LLM feature productionization', 'Cloud / infra setup', 'Technical due diligence'],
-  },
+const advisory = [
+  'Architecture & stack reviews',
+  'Weekly strategy sessions',
+  'On-call for the big decisions',
+  'Hiring & interview support',
 ];
 
 const work = [
   {
-    when: '2025 – now',
-    role: 'Senior Backend Engineer',
-    at: 'HubSpot',
-    where: 'Edinburgh, UK (remote) · HubSpot Academy',
-    desc: "Led Academy's 13-month migration from hand-written REST APIs to HubSpot's typed RPC framework, deleting ~15k lines of legacy code across 37 production changes. Moved the course catalog to serve customers from their own region via an asynchronous MySQL binlog pipeline — up to ~78% faster in Asia-Pacific, with zero downtime. Built an AI validation agent that checks every practice exercise on create or update and reports pass/fail with a reason.",
-  },
-  {
     when: '2024 – now',
-    role: 'Chief Technology Officer (part-time)',
+    role: 'Chief Technology Officer',
     at: 'sky-tech.ai',
     where: 'Edinburgh, UK (remote) · AI document intelligence — medical, insurance & legal',
     desc: 'Lead architecture and engineering for a platform that turns unstructured documents into structured, actionable insight — cutting case-review time by up to 70% while keeping workflows HIPAA/GDPR-compliant and secure. Own the full stack: LLM pipelines, backend services, cloud infrastructure, and team.',
@@ -117,7 +92,7 @@ const work = [
 const oss = [
   {
     name: 'tldr',
-    label: 'Go · AWS',
+    label: 'Go, AWS',
     desc: 'A Telegram bot that summarizes voice messages and round videos in a funny way. Two Go Lambdas, Amazon Transcribe, and Nova Lite on Bedrock, deployed with Terraform.',
   },
   {
@@ -158,19 +133,15 @@ const stack = {
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <!-- HERO -->
   <section class="wrap hero">
-    <p class="mono status">Available for new engagements</p>
-    <h1>Fractional CTO &amp; technical advisor for AI startups</h1>
+    <h1>Technical advisor for AI startups</h1>
     <p class="lede">
-      I help early-stage founders turn an AI idea into a system that ships, scales, and survives diligence — senior
-      technical leadership without the full-time hire. Fifteen years building production systems; today Senior Backend
-      Engineer at HubSpot and part-time CTO at an AI company.
+      I advise early-stage founders on turning an AI idea into a system that ships, scales, and survives diligence.
+      Fifteen years building production systems; today full-time CTO at an AI company.
     </p>
     <div class="actions">
       <a class="btn" href={CAL_URL} target="_blank" rel="noopener">Book a 30-minute intro call</a>
-      <a class="link" href={`mailto:${EMAIL}`}>Email</a>
-      <a class="link" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
     </div>
-    <p class="mono prev">Writing code since 2011. Previously Amazon, Bird, Toptal, Yandex.</p>
+    <p class="fact prev">Previously Amazon, Bird, Toptal, Yandex. Available for new engagements.</p>
   </section>
 
   <div class="wrap">
@@ -178,10 +149,9 @@ const stack = {
     <section id="services" class="row">
       <h2 class="label">Services</h2>
       <div class="body">
-        <p class="statement">Senior technical leadership, on the terms your stage needs.</p>
         <p class="lead">
-          Most early AI startups don't need a full-time CTO yet — they need someone senior who has shipped real systems
-          to make the right calls before they become expensive. That's where I come in.
+          Early AI startups need advice from someone senior who has shipped real systems, so the right calls are made before
+          they become expensive.
         </p>
         <div class="defs">
           {
@@ -198,43 +168,19 @@ const stack = {
 
     <!-- ENGAGEMENT MODELS -->
     <section id="engage" class="row">
-      <h2 class="label">Engagements</h2>
+      <h2 class="label">Advisory</h2>
       <div class="body">
-        <p class="statement">Flexible engagements that match your runway.</p>
-        <p class="lead">
-          Start small, scale up if it's working. No long lock-ins — the goal is to make myself progressively less
-          necessary.
-        </p>
-        <div class="plans">
-          {
-            engagements.map((e) => (
-              <div class="plan">
-                <h3>
-                  {e.mode}: {e.title}
-                </h3>
-                <p class="mono">{e.meta}</p>
-                <ul>
-                  {e.items.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
-        </div>
+        <p class="lead">A few hours a week. No long lock-ins.</p>
+        <ul class="plan">
+          {advisory.map((item) => <li>{item}</li>)}
+        </ul>
       </div>
     </section>
 
     <!-- WORK / TRACK RECORD -->
     <section id="work" class="row">
-      <h2 class="label">Work<small>2011 – now</small></h2>
+      <h2 class="label">Work</h2>
       <div class="body">
-        <p class="statement">Fifteen years of shipping systems that hold up.</p>
-        <p class="lead">
-          From a single-page app serving 2.5M visits a day at Yandex, through advertising reporting at Amazon, to
-          multi-region infrastructure at HubSpot and leading engineering at an AI company today — full ownership, end to
-          end.
-        </p>
         <ol class="jobs">
           {
             work.map((w) => (
@@ -244,8 +190,8 @@ const stack = {
                   <span class="at">, {w.at}</span>
                 </h3>
                 <p class="meta">
-                  <span class="mono">{w.when}</span>
-                  <span class="where">{w.where}</span>
+                  <span>{w.when}</span>
+                  {w.where.split(' · ').map((part) => <span>{part}</span>)}
                 </p>
                 <p class="desc">{w.desc}</p>
               </li>
@@ -261,7 +207,6 @@ const stack = {
         <section id="notes" class="row">
           <h2 class="label">Notes</h2>
           <div class="body">
-            <p class="statement">Notes from the engine room.</p>
             <PostList posts={latest} heading="h3" excerpts={false} />
             <p class="more">
               <a class="link" href="/blog/">All notes →</a>
@@ -275,7 +220,6 @@ const stack = {
     <section id="oss" class="row">
       <h2 class="label">Open source</h2>
       <div class="body">
-        <p class="statement">Side projects, in the open.</p>
         <p class="lead">
           Things I build to learn, to scratch an itch, or just for fun. More on&nbsp;
           <a href="https://github.com/vitkarpov" target="_blank" rel="noopener">GitHub</a>.
@@ -287,7 +231,7 @@ const stack = {
                 <a class="name" href={`https://github.com/vitkarpov/${o.name}`} target="_blank" rel="noopener">
                   {o.name}
                 </a>
-                <span class="mono tag">{o.label}</span>
+                <span class="fact tag">{o.label}</span>
                 <p>{o.desc}</p>
               </li>
             ))
@@ -298,25 +242,14 @@ const stack = {
 
     <!-- ABOUT -->
     <section id="about" class="row about">
-      <h2 class="label">About<small>Edinburgh, UK</small></h2>
+      <h2 class="label">About</h2>
       <div class="body">
-        <p class="statement">The best technical leadership makes itself unnecessary.</p>
         <p>
-          I'm Viktor — a software engineer with <strong>15 years</strong> of building high-quality products and
-          untangling hard technical problems. I started in UI and front-end infrastructure (an internal CI/CD platform,
-          before GitHub Actions made that mainstream), then moved deep into backend:
-          <strong>scalable systems, APIs, and event-driven microservices</strong> — always with performance, reliability,
-          and observability front of mind.
+          I'm Viktor, a software engineer. I started in UI and front-end infrastructure (an internal CI/CD platform,
+          before GitHub Actions made that mainstream), then moved deep into backend: scalable systems, APIs, and
+          event-driven microservices, with performance, reliability, and observability in mind.
         </p>
-        <p>
-          Today I'm a Senior Backend Engineer at HubSpot and a part-time CTO at an AI company, which means I live the
-          early-stage AI startup reality every day: shipping LLM-powered features that have to be accurate, secure, and
-          fast — not just impressive in a demo. I bring that same lens to founders as a
-          <strong>fractional CTO and advisor</strong>.
-        </p>
-        <p>
-          I care about <strong>DevOps culture and fully autonomous teams</strong> — I even ran a podcast about it.
-        </p>
+        <p>I care about DevOps culture and fully autonomous teams. I even ran a podcast about it.</p>
         <dl class="stack">
           {
             Object.entries(stack).map(([label, items]) => (
@@ -332,16 +265,15 @@ const stack = {
 
     <!-- CTA -->
     <section id="contact" class="row contact">
-      <h2 class="label">Contact<small>Free, 30 min</small></h2>
+      <h2 class="label">Contact</h2>
       <div class="body">
-        <p class="statement">Building something with AI? Let's make sure it's built right.</p>
         <p>
-          Book a free 30-minute intro call. Tell me where you are and what's keeping you up at night — I'll tell you
-          straight whether and how I can help.
+          Building something with AI? Book a free intro call, tell me where you are and what's blocking you, and I'll
+          tell you straight whether and how I can help.
         </p>
         <div class="actions">
-          <a class="btn" href={CAL_URL} target="_blank" rel="noopener">Book an intro call</a>
-          <a class="link" href={`mailto:${EMAIL}`}>Email me</a>
+          <a class="btn" href={CAL_URL} target="_blank" rel="noopener">Book a 30-minute intro call</a>
+          <a class="link" href={`mailto:${EMAIL}`}>Email</a>
           <a class="link" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
         </div>
       </div>
