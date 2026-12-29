@@ -39,7 +39,6 @@ const description = `Posts tagged “${label}” — notes on building AI produc
 <BaseLayout title={`${label} — Notes — ${AUTHOR}`} description={description}>
   <NotesIndex
     title={`Tagged: ${label}`}
-    description={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} tagged “${label}”.`}
     posts={posts}
     activeTag={label}
   />

@@ -17,7 +17,7 @@ const { posts, heading: Heading = 'h2', excerpts = true } = Astro.props;
   {
     posts.map((post) => (
       <li>
-        <time class="mono" datetime={isoDate(post.data.pubDate)}>
+        <time class="fact" datetime={isoDate(post.data.pubDate)}>
           {formatDate(post.data.pubDate)}
         </time>
         <div>
@@ -26,9 +26,9 @@ const { posts, heading: Heading = 'h2', excerpts = true } = Astro.props;
             {post.data.draft && <span class="draft-flag">Draft</span>}
           </Heading>
           {excerpts && <p class="excerpt">{post.data.description}</p>}
-          <p class="mono sub">
-            {readingTime(post.body)}
-            {post.data.tags.length > 0 && <> · {post.data.tags.join(', ')}</>}
+          <p class="fact sub">
+            <span>{readingTime(post.body)}</span>
+            {post.data.tags.length > 0 && <span>{post.data.tags.join(', ')}</span>}
           </p>
         </div>
       </li>
@@ -38,19 +38,21 @@ const { posts, heading: Heading = 'h2', excerpts = true } = Astro.props;
 
 <style>
   .post-list { list-style: none; display: grid; gap: var(--s-6); }
-  .post-list li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s-4); }
+  .post-list li { position: relative; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s-4); }
   .post-list time { padding-top: 0.45rem; }
   .title { font-size: var(--t-h3); font-weight: 500; line-height: 1.3; letter-spacing: -0.008em; }
   .title a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--line);
     transition: color 0.15s, text-decoration-color 0.15s;
   }
-  .title a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  /* Stretch the title link over the whole row. */
+  .title a::after { content: ''; position: absolute; inset: 0; }
+  li:hover .title a { color: var(--accent); text-decoration-color: var(--accent); }
   .excerpt { color: var(--ink-soft); font-size: 1.0625rem; margin-top: var(--s-1); max-width: 34em; }
-  .sub { margin-top: var(--s-2); }
+  .sub { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); margin-top: var(--s-2); }
   @media (max-width: 46rem) {
     .post-list li { grid-template-columns: 1fr; gap: 0; }
     .post-list time { padding-top: 0; margin-bottom: var(--s-1); }
